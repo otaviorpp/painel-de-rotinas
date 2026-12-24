@@ -1,0 +1,27 @@
+{
+  "titulo": "Painel de rotinas",
+  "grupos": [
+    {
+      "nome": "Backup",
+      "rotinas": [
+        {"id": "backup-banco", "nome": "Cópia do banco", "faz": "Gera a cópia do banco de dados", "cron": "0 2 * * *"},
+        {"id": "backup-fora", "nome": "Cópia externa", "faz": "Envia a cópia para outro local", "cron": "0 4 * * *"},
+        {"id": "teste-restauracao", "nome": "Teste de restauração", "faz": "Restaura a última cópia num banco vazio e confere", "cron": "0 6 * * 0"}
+      ]
+    },
+    {
+      "nome": "Servidores",
+      "rotinas": [
+        {"id": "espaco-disco", "nome": "Espaço em disco", "faz": "Confere o espaço livre dos volumes", "cron": "*/30 * * * *", "tolerancia_min": 15},
+        {"id": "atualizacoes", "nome": "Atualizações", "faz": "Lista as atualizações de segurança pendentes", "cron": "0 7 * * 1-5"}
+      ]
+    },
+    {
+      "nome": "Rede",
+      "rotinas": [
+        {"id": "certificados", "nome": "Certificados", "faz": "Avisa quando um certificado está perto de vencer", "cron": "0 8 * * *"},
+        {"id": "teste-vpn", "nome": "Teste da VPN", "faz": "Abre a VPN e confere o caminho até o servidor", "cron": "15 */4 * * *"}
+      ]
+    }
+  ]
+}

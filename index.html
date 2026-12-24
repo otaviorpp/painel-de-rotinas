@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Painel de rotinas</title>
+<style>
+:root{color-scheme:dark;--ink:#fff7e6;--fraco:#c3c5ec;--papel:#fff7e6;--tinta:#231f3d;--tinta2:#5b5577;--alerta:#ff7a5c}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:linear-gradient(#232a5c,#3d3f86 720px);color:var(--ink);font:16px/1.5 "Segoe UI",system-ui,sans-serif}
+main,header{max-width:1120px;margin:auto;padding:0 20px}
+header{padding-top:28px;padding-bottom:18px}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.1;margin:0 0 4px}
+header p{margin:0;color:var(--fraco)}#frase{color:var(--ink);font-size:18px}
+#avisos p{margin:0 0 10px;background:var(--alerta);color:#2a0d05;padding:10px 14px;border-radius:8px;font-weight:600}
+#predio{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;background:#15183a;padding:10px;border-radius:14px}
+.sala{border-radius:6px;overflow:hidden;display:flex;flex-direction:column;background:var(--p);color:#1d1838}
+.sala:first-child{grid-column:1/-1}
+.sala h2{margin:0;font-size:19px;padding:12px 14px 0}
+.gente{display:flex;flex-wrap:wrap;gap:4px;padding:10px 8px 0;margin-top:auto;border-bottom:14px solid var(--c)}
+.gente button{flex:1 1 130px;max-width:210px;border:0;background:none;color:inherit;font:700 15px/1.25 inherit;font-family:inherit;padding:6px 4px 10px;cursor:pointer;border-radius:8px}
+.gente button:hover{background:#ffffff4d}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.gente svg{display:block;width:100%;height:82px;margin-bottom:4px}
+.gente small{display:block;font-weight:600;font-size:14px}
+.ruim small{background:#8f1f08;color:#fff;border-radius:6px;padding:1px 6px;width:fit-content;margin:2px auto 0}
+.braco{animation:t .5s infinite alternate ease-in-out}
+@keyframes t{to{transform:translateY(-3px)}}
+@media(prefers-reduced-motion:reduce){.braco{animation:none}}
+footer{color:var(--fraco);font-size:14px;padding:16px 0 40px}
+dialog{border:0;border-radius:12px;padding:22px;max-width:460px;width:calc(100% - 32px);background:var(--papel);color:var(--tinta);color-scheme:light}
+dialog::backdrop{background:#0f1230b3}
+dialog h2{margin:0 0 6px;font-size:22px}dialog p{margin:0 0 12px}
+dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0 0 14px}dt{color:var(--tinta2)}dd{margin:0;font-weight:600}
+ol{list-style:none;margin:0 0 14px;padding:0;max-height:210px;overflow:auto;font-size:15px}
+li{display:flex;justify-content:space-between;gap:12px;padding:4px 0;border-top:1px solid #e2d8c2}
+li.erro{color:#a3260a;font-weight:700}
+.fechar{font:700 15px inherit;font-family:inherit;min-height:44px;padding:0 16px;border:2px solid var(--tinta);background:none;color:var(--tinta);border-radius:8px;cursor:pointer}
+@media(max-width:760px){#predio{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header><h1 id="titulo">Painel de rotinas</h1><p id="frase" role="status">Lendo as rotinas…</p><p id="relogio"></p></header>
+<main><div id="avisos" role="alert"></div><div id="predio"></div><footer id="pe"></footer></main>
+<dialog id="ficha" aria-labelledby="fnome"><h2 id="fnome"></h2><div id="fcorpo"></div><form method="dialog"><button class="fechar">Fechar</button></form></dialog>
+<script>
+{
+const $=s=>document.querySelector(s), e=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const cores=[['#ff9a7a','#b5452c'],['#7fd1c3','#22796d'],['#ffcf66','#b07a12'],['#a9b8ff','#4a57b0'],['#b6dc7a','#55801f'],['#f58fb4','#a53468']];
+const pele=['#f2c39b','#b97a50','#8a5535','#e0a878'], roupa=['#2f4fb8','#b8322f','#1f7a55','#7a3fa8','#d9822b'];
+const rot={rodando:'rodando agora',faltou:'não rodou no horário',falhou:'terminou com erro',travou:'não terminou',ok:'terminou bem',sem_registro:'ainda não rodou'};
+const ruim=s=>['faltou','falhou','travou'].includes(s);
+let D=null;
+const dia0=d=>new Date(d.getFullYear(),d.getMonth(),d.getDate());
+function quando(s){if(!s)return'sem data';const d=new Date(s),k=Math.round((dia0(d)-dia0(new Date(D.agora)))/864e5);
+ return (k===0?'hoje':k===1?'amanhã':k===-1?'ontem':d.toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit',month:'2-digit'}))+' '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}
+const tempo=s=>s==null?'sem fim':s<60?s+' s':Math.floor(s/60)+' min '+s%60+' s';
+function boneco(i,est){const on=est==='rodando',p=pele[i%4],r=roupa[i%5],y=on?0:7;
+ return `<svg viewBox="0 0 110 74" aria-hidden="true"><ellipse cx="55" cy="72" rx="46" ry="3" fill="#0002"/><rect x="20" y="26" width="26" height="40" rx="5" fill="#3a3357"/>
+ <path d="M25 66V${42+y/2}q0-10 10.500-10t10.500 10v${24-y/2}z" fill="${r}"/><circle cx="${37+y/4}" cy="${21+y}" r="11" fill="${p}"/><path d="M26 ${20+y}q0-12 12-12 10 0 10 9-9 2-13-2-3 4-9 5z" fill="#2a1c1c"/>
+ ${on?`<circle cx="43" cy="22" r="1.500" fill="#1d1838"/><path class="braco" d="M40 42l20 5" stroke="${p}" stroke-width="6" stroke-linecap="round"/>`:'<path d="M43 30h4" stroke="#1d1838" stroke-width="1.600"/>'}
+ <rect x="52" y="50" width="52" height="5" rx="1" fill="#6b4326"/><path d="M58 55v17M99 55v17" stroke="#6b4326" stroke-width="4"/><path d="M82 50v-5" stroke="#1d1838" stroke-width="4"/>
+ <rect x="68" y="24" width="32" height="22" rx="2" fill="#1d1838"/><rect x="71" y="27" width="26" height="16" fill="${on?'#fff3b8':'#39345a'}"/>${on?'<path d="M74 31h14M74 35h19M74 39h10" stroke="#c98a12" stroke-width="2"/>':''}
+ ${ruim(est)?'<circle cx="62" cy="13" r="10" fill="#b32408"/><path d="M62 7v7M62 17v2" stroke="#fff" stroke-width="3"/>':''}</svg>`}
+function desenha(){
+ const tudo=D.grupos.flatMap(g=>g.rotinas),on=tudo.filter(r=>r.estado==='rodando').length;
+ document.title=$('#titulo').textContent=D.titulo;
+ const frase=(D.problemas?D.problemas+(D.problemas===1?' rotina precisa':' rotinas precisam')+' de atenção':'Nenhuma rotina com problema')+(on?`. ${on} rodando agora.`:'.');
+ if($('#frase').textContent!==frase)$('#frase').textContent=frase;
+ $('#relogio').textContent='Atualizado às '+new Date(D.agora).toLocaleTimeString('pt-BR');
+ $('#avisos').innerHTML=D.avisos.map(t=>`<p>${e(t)}</p>`).join('');
+ const foco=document.activeElement?.dataset?.id;
+ $('#predio').innerHTML=D.grupos.map((g,k)=>{const c=cores[k%cores.length];return `<section class="sala" style="--p:${c[0]};--c:${c[1]}"><h2>${e(g.nome)}</h2><div class="gente">${g.rotinas.map((r,i)=>`<button class="${ruim(r.estado)?'ruim':''}" data-id="${e(r.id)}">${boneco(i+k*2,r.estado)}${e(r.nome)}<small>${e(rot[r.estado])}</small></button>`).join('')}</div></section>`}).join('');
+ if(foco)[...document.querySelectorAll('[data-id]')].find(b=>b.dataset.id===foco)?.focus();
+ $('#pe').textContent=(D.exemplo?'Dados inventados para demonstração. ':'')+'O painel só lê: não inicia, não para e não altera nenhuma rotina.';
+}
+document.addEventListener('click',ev=>{const b=ev.target.closest('[data-id]');if(!b)return;
+ const r=D.grupos.flatMap(g=>g.rotinas).find(r=>r.id===b.dataset.id),h=r.historico.slice().reverse();
+ $('#fnome').textContent=r.nome;
+ $('#fcorpo').innerHTML=`<p>${e(r.faz)}</p><dl><dt>Situação</dt><dd>${e(rot[r.estado])}</dd>${r.estado==='faltou'?`<dt>Era para rodar</dt><dd>${quando(r.prevista)}</dd>`:''}<dt>Próxima</dt><dd>${quando(r.proxima)}</dd></dl>`+
+ (h.length?`<ol>${h.map(x=>`<li class="${x.codigo?'erro':''}"><span>${quando(x.inicio)}</span><span>${x.codigo?'erro '+e(x.codigo)+', ':''}${tempo(x.segundos)}</span></li>`).join('')}</ol>`:'');
+ $('#ficha').showModal()});
+async function busca(){
+ try{const r=await fetch('/dados.json'),d=await r.json();if(!r.ok)throw Error(d.erro);D=d;desenha()}
+ catch(x){$('#avisos').innerHTML=`<p>Não consegui atualizar o painel, o que aparece pode estar velho. ${e(x.message)}</p>`}
+ setTimeout(busca,15000)}
+busca();
+}
+</script>
+</body>
+</html>
