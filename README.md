@@ -39,6 +39,19 @@ Abra http://localhost:8780/. Os dados desse modo são inventados.
 
 O painel não agenda nada: o horário precisa ser o mesmo nos dois lugares.
 
+## Receber aviso sem abrir o painel
+
+```
+python resumo.py --so-problemas
+```
+
+```
+PROBLEMA: Backup / Cópia externa: não rodou no horário, era para 09/03 23:00
+PROBLEMA: Rede / Certificados: terminou com erro, começou em 10/03 07:00, código 1
+```
+
+Sai com código 1 quando há problema e fica em silêncio quando está tudo certo. No cron, com `MAILTO` configurado, essa saída já vira e-mail. Em outro agendador, use o código de saída para disparar o aviso que a empresa usa.
+
 ## Como decide a situação
 
 | Situação | Quando |
@@ -57,7 +70,7 @@ O painel não agenda nada: o horário precisa ser o mesmo nos dois lugares.
 
 ## Limites
 
-- Não envia alerta: é preciso abrir o painel.
+- Não envia mensagem sozinho: o `resumo.py` aponta o problema, e o agendador entrega o aviso.
 - Acompanha um computador só.
 - Se o próprio computador estiver desligado, as faltas só aparecem quando ele voltar.
 - O registro cresce sem limpeza automática.
