@@ -1,5 +1,7 @@
 # Painel de rotinas
 
+[English](README.en.md)
+
 Mostra quais tarefas agendadas rodaram, quais falharam e, principalmente, **quais nem chegaram a rodar**.
 
 ![Painel com três grupos de rotinas; a cópia externa não rodou no horário e os certificados terminaram com erro](imagens/painel.png)
@@ -84,3 +86,5 @@ python -m unittest discover -s testes
 ## Origem
 
 Versão genérica de um painel que uso para acompanhar as minhas automações. Desenvolvido com ajuda de IA (Claude Code).
+
+Licença [MIT](LICENSE): pode usar e adaptar, mantendo o crédito.
